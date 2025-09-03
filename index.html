@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obstacle Position & Distance</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+    }
+
+    .container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      max-width: 400px;
+      width: 90%;
+    }
+
+    h1 {
+      margin-bottom: 15px;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .info-box {
+      margin: 20px 0;
+      padding: 20px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 20px;
+      font-weight: bold;
+      transition: all 0.4s ease-in-out;
+    }
+
+    .left {
+      background: linear-gradient(135deg, #ff7e5f, #feb47b);
+    }
+
+    .right {
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+    }
+
+    .front {
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+    }
+
+    .distance {
+      background: linear-gradient(135deg, #36d1dc, #5b86e5);
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 22px;
+      }
+
+      .info-box {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Obstacle Detection</h1>
+    <div id="position" class="info-box">Position:</div>
+    <div id="distance" class="info-box distance">Distance: 0 cm</div>
+  </div>
+
+  <!-- ✅ Use Firebase compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-database-compat.js"></script>
+
+  <script>
+    // Firebase config (already from your project)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCII_qpWN7Xj0-qEYtIIQNzDmDoObywHoI",
+      authDomain: "ledblink-f184b.firebaseapp.com",
+      databaseURL: "https://ledblink-f184b-default-rtdb.asia-southeast1.firebasedatabase.app/",
+      projectId: "ledblink-f184b",
+      storageBucket: "ledblink-f184b.appspot.com",
+      messagingSenderId: "830272383259",
+      appId: "1:830272383259:android:182017adc731aa69994bbe"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // References
+    const posRef = db.ref("position");
+    const distRef = db.ref("distance");
+
+    const posBox = document.getElementById("position");
+    const distBox = document.getElementById("distance");
+
+    // Position listener
+    posRef.on("value", (snapshot) => {
+      const pos = snapshot.val();
+      if (pos) {
+        let detected = "Unknown";
+        let cssClass = "";
+
+        if (pos.front) {
+          detected = "Front";
+          cssClass = "front";
+        } else if (pos.left) {
+          detected = "Left";
+          cssClass = "left";
+        } else if (pos.right) {
+          detected = "Right";
+          cssClass = "right";
+        }
+
+        posBox.textContent = "Position: " + detected;
+        posBox.className = "info-box " + cssClass;
+      }
+    });
+
+    // Distance listener
+    distRef.on("value", (snapshot) => {
+      const distance = snapshot.val();
+      if (distance !== null) {
+        distBox.textContent = "Distance: " + distance + " cm";
+      }
+    });
+  </script>
+</body>
+
+</html>
